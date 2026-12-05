@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-05
+
+### Security
+- Declare the scope explicitly in both manifests: agent workflow is offline and read-only; live-host tracing, detector controls, package installation, and kdump setup are human-operator reference only.
+- Mark every live-host command block (kdump service/GRUB/package steps, SysRq, kmemleak and lock_stat controls, tracefs, kprobe and fail-nth recipes) `OPERATOR-ONLY` beside the commands.
+- Replace the Chinese manifest's copyable `sudo` install block with the same non-privileged table as the English manifest.
+- Clarify in the trigger description that agents run only the offline wrapper.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
@@ -213,7 +221,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Issue templates.
 - `CLAUDE.md` with project guidance.
 
-[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.5.4...v1.6.0
 [1.5.4]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.5.2...v1.5.4
 [1.5.2]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.5.1...v1.5.2

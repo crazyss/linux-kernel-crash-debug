@@ -263,6 +263,7 @@ access-controlled console/log path, and keep the sequence bounded. If that
 authorization or capture path is unclear, provide these as operator steps only.
 
 ```bash
+# OPERATOR-ONLY: changes a live host; run by an authorized human, never by an agent
 # all CPU backtraces, blocked tasks, held locks, memory state
 echo l > /proc/sysrq-trigger
 echo w > /proc/sysrq-trigger
