@@ -107,6 +107,7 @@ crash vmlinux
 3. 如果您需要更高的专家视角，请查阅 `references/agentic-heuristics.md`（高阶内核黑客视角策略）。
 4. 遵循 `references/evidence-first-workflow.md`：报告符号/转储质量，定位最早
    异常，保留竞争假设，并为结论给出置信度与证伪方法。
+5. 面对大型或多因素转储时，可选地把只读取证拆给 subagent 并行：车道划分、自包含任务模板、统一返回格式，以及 Claude Code、Codex、Antigravity、OpenClaw 的差异见 `references/parallel-analysis.md`。结论始终由主 agent 负责；平台不支持 subagent 时按相同车道顺序执行。
 
 ## 前置要求
 
@@ -404,6 +405,7 @@ crash> list -h <addr> -s dentry.d_name.name
 | `references/arm64-crash-params.md` | **新增** ARM64 专用 crash 地址参数（vabits_actual、phys_offset、kimage_voffset、kaslr） |
 | `references/arm64-lock-analysis.md` | ARM64 mutex/rwsem 锁指针的汇编与栈恢复，以及 mutex owner 解码 |
 | `references/evidence-first-workflow.md` | **新增** 证据门控、时间线、故障路由、工具升级、回归验证和根因报告模板 |
+| `references/parallel-analysis.md` | **新增** 可选 subagent 并行取证：车道、任务模板、返回格式及各平台注意事项 |
 | `references/sources.md` | **新增** 完整的参考资料引用列表（含微信公众号、kernel.org、邮件列表） |
 
 使用方式：

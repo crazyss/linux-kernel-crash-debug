@@ -1,6 +1,6 @@
 ---
 name: linux-kernel-crash-debug
-description: Debug Linux kernel crashes using evidence-first vmcore analysis, the crash utility, and memory/concurrency debugging tools. Use when users mention kernel crash, kernel panic, vmcore analysis, kernel dump debugging, crash utility, kernel oops debugging, pstore or ramoops, soft/hard lockup, hung task, OOM, locating root causes of kernel issues, regression bisection, mutex ownership, ARM64 lock-pointer recovery, KASAN, KFENCE, KCSAN, KMSAN, DMA API debugging, fail-nth, conditional trace capture, RCU stalls, Lockdep, drgn, Kprobes, Kmemleak, memory corruption, out-of-bounds access, use-after-free, race, deadlock, or memory leak detection.
+description: Analyze Linux kernel crashes offline with evidence-first vmcore workflows and the crash utility. Use for kernel panic, oops, vmcore or kernel dump analysis, soft/hard lockup, hung task, RCU stall, OOM, deadlock, mutex ownership, ARM64 lock-pointer recovery, pstore/ramoops, regression bisection, and memory bugs (use-after-free, out-of-bounds, leak, corruption) with KASAN, KFENCE, KCSAN, KMSAN, Lockdep, or drgn. Start with the bundled agent-crash.sh triage; optionally fan out read-only evidence lanes to subagents.
 compatibility: Linux analysis environment with Bash, GNU coreutils, and crash. Use matching vmlinux and vmcore files.
 metadata:
   version: "1.5.4"
@@ -119,6 +119,11 @@ Pass absolute paths to the offline `vmlinux` and `vmcore` files.
 4. Follow `references/evidence-first-workflow.md`: report symbol/dump quality,
    identify the earliest anomaly, keep competing hypotheses, and attach a
    confidence level plus a disproof test to the conclusion.
+5. For a large or multi-factor dump, optionally split read-only evidence
+   collection across subagents. Read `references/parallel-analysis.md` for the
+   lane protocol, the self-contained brief template, and notes for Claude Code,
+   Codex, Antigravity, and OpenClaw. The main agent keeps the conclusion; if
+   subagents are unavailable, run the same lanes sequentially.
 
 ## Prerequisites
 
@@ -130,77 +135,20 @@ Pass absolute paths to the offline `vmlinux` and `vmcore` files.
 
 ### Package Installation
 
-Use already-installed tools during crash analysis and query offline dumps as
-an unprivileged account. The package examples are for a separately approved
-setup on the specified host. Require explicit authorization for the host and
-packages, then use trusted distribution repositories.
+Use already-installed tools and query offline dumps as an unprivileged account.
+Install only with explicit authorization for the host and packages, from trusted
+repositories. For a dump from another host or boot, install symbols for the
+captured kernel release and build, not the analysis host's `uname -r`.
 
-Package examples use the current host's `uname -r`. For a dump from another
-host or boot, query/install symbols for the captured kernel release and build,
-not the analysis host's running kernel.
+| Family | Packages | Debug symbols |
+|---|---|---|
+| RHEL / CentOS / Rocky / Alma / Anolis | `dnf install crash gdb binutils makedumpfile kexec-tools` | `dnf debuginfo-install kernel-<release>` (enable the debuginfo repo first) |
+| Ubuntu / Debian | `apt install crash kdump-tools kexec-tools gdb binutils makedumpfile` | Package names differ by distro; query `apt-cache search --names-only "linux-image-<release>.*(dbg\|dbgsym)"` |
+| SLES / openSUSE | `zypper install crash kexec-tools makedumpfile` (optional `yast2-kdump`) | `zypper se -s 'kernel*debug*'` |
 
-#### Anolis OS / Alibaba Cloud Linux
-
-```bash
-# Install crash utility
-sudo dnf install crash
-
-# Install kernel debuginfo (match your kernel version)
-sudo dnf install kernel-debuginfo-$(uname -r)
-
-# Install additional analysis tools
-sudo dnf install gdb binutils makedumpfile
-
-# Optional: Install kernel-devel for source code reference
-sudo dnf install kernel-devel-$(uname -r)
-```
-
-#### RHEL / CentOS / Rocky / AlmaLinux
-
-```bash
-sudo dnf install crash gdb binutils makedumpfile kexec-tools
-# Enable the matching debuginfo repository first if needed
-sudo dnf debuginfo-install kernel-$(uname -r)
-```
-
-#### Ubuntu / Debian
-
-```bash
-sudo apt install crash kdump-tools kexec-tools gdb binutils makedumpfile
-# Debian and Ubuntu use different debug-symbol repositories/package suffixes;
-# query the exact running-kernel package before installing it.
-apt-cache search --names-only "linux-image-$(uname -r).*(dbg|dbgsym)"
-```
-
-#### SLES / openSUSE
-
-```bash
-sudo zypper install crash kexec-tools makedumpfile
-# Optional SUSE kdump UI and matching kernel debuginfo
-sudo zypper install yast2-kdump
-zypper se -s 'kernel*debug*'
-```
-
-### Self-compiled Kernel
-
-```bash
-# Enable debug symbols in kernel config
-make menuconfig  # Enable CONFIG_DEBUG_INFO, CONFIG_DEBUG_INFO_REDUCED=n
-
-# Or set directly
-scripts/config --enable CONFIG_DEBUG_INFO
-scripts/config --enable CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT
-```
-
-### Verify Installation
-
-```bash
-# Check crash version
-crash --version
-
-# Verify debuginfo matches kernel
-crash /usr/lib/debug/lib/modules/$(uname -r)/vmlinux /proc/kcore
-```
+Self-compiled kernels need `CONFIG_DEBUG_INFO=y` (with
+`CONFIG_DEBUG_INFO_REDUCED=n`). Verify the tool with `crash --version`; for
+kdump setup details see `references/kdump-setup-guide.md`.
 
 ## Core Command Reference
 
@@ -263,25 +211,11 @@ crash> set -p           # Restore to panic task
 
 ## Session Control (Human Reference)
 
-The following interpreter features are for an authorized human in a trusted offline session. Agents must use the wrapper above; do not invoke GDB passthrough, redirection, or command-file inclusion as a fallback. Review command files before any human use and protect output paths.
-
-```console
-# Output control
-crash> set scroll off   # Disable pagination
-crash> sf               # Alias for scroll off
-
-# Output redirection
-crash> foreach bt > bt.all
-
-# GDB passthrough
-crash> gdb bt           # Single gdb invocation
-crash> set gdb on       # Enter gdb mode
-(gdb) info registers
-(gdb) set gdb off
-
-# Read commands from file
-crash> < commands.txt
-```
+Interpreter features such as `set scroll off`, output redirection (`>`),
+GDB passthrough (`gdb`, `set gdb on`) and command files (`< file`) are for an
+authorized human in a trusted offline session. Agents must use the wrapper and
+never use these as a fallback. Review command files before human use and
+protect output paths.
 
 ## ARM64 / x86_64 Quick Reference
 
@@ -465,6 +399,7 @@ For detailed information, refer to the following reference files:
 | `references/arm64-crash-params.md` | **NEW** ARM64-specific crash address parameters (vabits_actual, phys_offset, kimage_voffset, kaslr) |
 | `references/arm64-lock-analysis.md` | ARM64 assembly/stack recovery of mutex and rwsem pointers, plus mutex owner decoding |
 | `references/evidence-first-workflow.md` | **NEW** Evidence gates, timeline reconstruction, failure routing, tool escalation, regression verification, report template |
+| `references/parallel-analysis.md` | Optional subagent fan-out: lanes, brief template, return format, per-platform notes (Claude Code, Codex, Antigravity, OpenClaw) |
 | `references/sources.md` | **NEW** Complete bibliography of reference materials used to enhance this skill |
 
 Usage:

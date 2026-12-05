@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add `references/parallel-analysis.md`: an optional read-only subagent fan-out protocol (four evidence lanes, self-contained brief template, uniform return format) with notes for Claude Code, Codex, Antigravity, and OpenClaw. The main agent keeps ownership of the conclusion, and platforms without subagents run the same lanes sequentially.
+
+### Changed
+- Runtime whitelist grows from 13 to 14 files.
+- Shrink `SKILL.md` below the 500-line guidance by condensing package installation and human-only session-control sections.
+- Shorten the trigger description and point agents to the `triage` wrapper first.
+
 ## [1.5.4] - 2026-11-23
 
 ### Added

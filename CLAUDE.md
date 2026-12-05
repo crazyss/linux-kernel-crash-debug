@@ -21,7 +21,7 @@ python3 .github/tests/test_agent_crash.py
 python3 .github/package-skill.py "$(mktemp -d)"
 ```
 
-The packaging command builds both release archives from the 13-file whitelist.
+The packaging command builds both release archives from the 14-file whitelist.
 See `AGENTS.md` for ClawHub dry-run and publication steps. See `README.md` for
 client installation commands.
 

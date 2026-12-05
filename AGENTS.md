@@ -23,7 +23,7 @@ release cycle. Treat it as an operational runbook, not as runtime skill content.
 
 ## Repository and Artifact Invariants
 
-The runtime skill is whitelist-only. As of v1.4.4 it contains exactly these 13
+The runtime skill is whitelist-only. It currently contains exactly these 14
 files. The portable source lives in `skills/linux-kernel-crash-debug/` so
 `npx skills` copies just the skill folder.
 
@@ -39,6 +39,7 @@ references/case-studies.md
 references/debug-tools-guide.md
 references/evidence-first-workflow.md
 references/kdump-setup-guide.md
+references/parallel-analysis.md
 references/sources.md
 references/vmcore-format.md
 ```
@@ -192,7 +193,7 @@ to discover skills. Check the public listing separately from the install result.
 
 6. The GitHub ZIP is a user download artifact, not a ClawHub input file. It does
    not block ClawHub publication because the publish directory contains only the
-   extracted 13 runtime files.
+   extracted 14 runtime files.
 
 ## ClawHub Publish and Verification Procedure
 
@@ -311,7 +312,7 @@ registry upload; it does not authorize unrelated live-kernel actions.
 4. **Align documentation and versioning.** Update both manifests, affected
    references, the changelog, and comparison links. Record upstream sources that
    shaped the fix. Keep manual GDB/interpreter examples explicitly human-only
-   and offline. Preserve the 13-file runtime whitelist and Linux/crash metadata.
+   and offline. Preserve the 14-file runtime whitelist and Linux/crash metadata.
 5. **Validate the actual boundary.** Run diff checks, Bash syntax checks, YAML
    parsing, forbidden-trigger searches, and the repository boundary tests.
    `.github/tests/test_agent_crash.py` uses fake crash/timeout executables to
@@ -331,7 +332,7 @@ registry upload; it does not authorize unrelated live-kernel actions.
 8. **Verify the downloaded assets.** Download `.skill` and the clean source ZIP
    using `gh release download` into a temporary directory. Run `unzip -t`,
    compute SHA-256, normalize the ZIP's top-level prefix, and verify exactly the
-   13 expected file paths. Compare each extracted file's bytes against the
+   14 expected file paths. Compare each extracted file's bytes against the
    dry-run directory as well as comparing filenames. Record both asset hashes
    in the release notes. Never upload the ZIP itself as a runtime skill file.
 9. **Publish with real provenance.** Use the verified extracted assets or the
@@ -383,7 +384,7 @@ HTTPS push may not update `origin/main`; fetch and verify all three commit IDs.
   succeeded; release was neither draft nor prerelease.
 - Dry run and published source fingerprint:
   `b94695b700ea06b4ee830d78ef670b23b3867f6360e4cfca127d67e4c05b4d52`;
-  both reported 13 runtime files.
+  both reported 14 runtime files.
 - `.skill` SHA-256:
   `42532fe58788ee6a1c8762560cf516d9bd385e127e4a0260c9adfdcb6daaafc7`.
 - Clean ZIP SHA-256:

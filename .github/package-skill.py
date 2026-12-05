@@ -13,7 +13,8 @@ RUNTIME_FILES = (*MANIFESTS, 'scripts/agent-crash.sh', *(
     f'references/{name}.md' for name in (
         'advanced-commands', 'agentic-heuristics', 'arm64-crash-params',
         'arm64-lock-analysis', 'case-studies', 'debug-tools-guide',
-        'evidence-first-workflow', 'kdump-setup-guide', 'sources', 'vmcore-format',
+        'evidence-first-workflow', 'kdump-setup-guide', 'parallel-analysis', 'sources',
+        'vmcore-format',
     )
 ))
 OPENCLAW_METADATA = f'''metadata:
