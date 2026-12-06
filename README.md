@@ -16,6 +16,7 @@ If the skill helps you, [star it on GitHub](https://github.com/crazyss/linux-ker
 - **Advanced Techniques**: Memory analysis, linked list traversal, address translation
 - **Production Detection**: pstore/ramoops, watchdogs, KFENCE, KCSAN, and drgn automation
 - **Targeted Evidence Playbooks**: KMSAN origins, DMA mapping checks, per-task fault injection, conditional trace capture, and RCU stall comparison ([recipes](skills/linux-kernel-crash-debug/references/debug-tools-guide.md#8-targeted-playbooks-close-a-specific-evidence-gap), [RCU](skills/linux-kernel-crash-debug/references/evidence-first-workflow.md#521-rcu-stalls-compare-the-same-grace-period))
+- **Architecture Notes**: Separate x86_64 and ARM64 guides (fault decoding, registers, stacks, argument recovery), loaded only when the dump's `MACHINE` matches
 - **Real-world Cases**: Kernel BUG, deadlock, OOM, NULL pointer, stack overflow
 - **vmcore Knowledge**: ELF format, VMCOREINFO, dump file types
 
@@ -46,7 +47,7 @@ Bash, GNU coreutils, and access to the offline dump and matching `vmlinux`.
 ### Manual installation
 
 For OpenClaw, download `linux-kernel-crash-debug.skill` from the project's
-release page. In the download directory, replace `v1.6.1` with the exact tag
+release page. In the download directory, replace `v1.7.0` with the exact tag
 you selected. Use `gh` and `sha256sum` to check the file against the SHA-256
 digest recorded by GitHub for that release asset.
 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
@@ -54,7 +55,7 @@ digest recorded by GitHub for that release asset.
 ```bash
 (
   set -euo pipefail
-  tag=v1.6.1
+  tag=v1.7.0
   asset=linux-kernel-crash-debug.skill
   digest=$(gh api "repos/crazyss/linux-kernel-crash-debug/releases/tags/$tag" \
     --jq '.assets[] | select(.name == "linux-kernel-crash-debug.skill") | .digest // empty')
@@ -100,8 +101,11 @@ crash> kmem <addr>      # Memory analysis
 ## Skill source
 
 The [skill directory](skills/linux-kernel-crash-debug/) contains `SKILL.md`,
-`SKILL_CN.md`, `scripts/`, and `references/`. Both release archives are built
-from this directory. The packaged entry points include OpenClaw's Linux and
+`SKILL_CN.md`, `scripts/`, and `references/`. `SKILL.md` is a small entry point
+that routes to `references/` on demand; architecture notes live in
+`references/arch/`. English files are what agents load, and `SKILL_CN.md` plus
+`references/zh/` are Chinese reading copies kept aligned by a CI test. Both
+release archives are built from this directory. The packaged entry points include OpenClaw's Linux and
 `crash` requirements.
 
 ## Usage

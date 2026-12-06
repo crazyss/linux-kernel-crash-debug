@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-06
+
+### Changed
+
+- Restructured `SKILL.md` for progressive loading: it now holds only the common
+  material (evidence rules, safety contract, wrapper directives, core workflow)
+  plus a load-on-demand routing table, shrinking from 477 to about 160 lines.
+  Command tables, `bt` and context notes, scenario recipes, the dangerous-command
+  table, leak triage, and package guidance moved into the references.
+- Moved the ARM64 deep-dive references to `references/arch/`.
+
+### Added
+
+- `references/arch/x86_64.md` and `references/arch/arm64.md`: one entry file per
+  architecture with identical section numbering (loading, address parameters,
+  fault decoding, registers, stacks and unwinding, argument and lock recovery,
+  pointer pitfalls, deep dives). x86_64 notes were verified against kernel
+  sources and are registered in `references/sources.md`.
+- Chinese reading copies under `references/zh/` for every reference, and an
+  English `references/` version of the four previously Chinese-only files.
+  English is canonical for agents; `SKILL_CN.md` mirrors the new `SKILL.md`.
+- `.github/tests/test_bilingual_alignment.py`, run in CI, checks that each
+  English/Chinese pair keeps the same headings, code commands, table shapes,
+  list items, links, anchors and file references, and that `SKILL.md` stays
+  within 200 lines.
+- `references/debug-tools-guide.md` §8.5: three-layer memory-leak triage.
+
+### Packaging
+
+- The runtime whitelist grows from 14 to 29 files.
+
 ## [1.6.1] - 2026-12-05
 
 ### Security
@@ -221,7 +252,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Issue templates.
 - `CLAUDE.md` with project guidance.
 
-[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.5.4...v1.6.0
 [1.5.4]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.5.2...v1.5.4

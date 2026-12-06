@@ -13,15 +13,25 @@ The source lives in `skills/linux-kernel-crash-debug/`. Keep `SKILL.md`,
 `skills` CLI installs this directory for Codex, Claude Code, Antigravity CLI,
 and other compatible agents.
 
+Loading is progressive: `SKILL.md` stays small (at most 200 lines) and routes to
+`references/` on demand. Architecture material lives in `references/arch/`
+(`x86_64.md`, `arm64.md` as entry points with identical section numbering, plus
+the deeper ARM64 files). English files are canonical and agent-facing;
+`SKILL_CN.md` and `references/zh/` are Chinese reading copies that must mirror
+the English structure.
+
 ## Development Commands
 
 ```bash
 bash -n skills/linux-kernel-crash-debug/scripts/agent-crash.sh
 python3 .github/tests/test_agent_crash.py
+python3 .github/tests/test_bilingual_alignment.py
 python3 .github/package-skill.py "$(mktemp -d)"
 ```
 
-The packaging command builds both release archives from the 14-file whitelist.
+The alignment test checks every English/Chinese pair; run it after editing either
+language (`--pair references/<path>.md` checks one pair). The packaging command
+builds both release archives from the 29-file whitelist.
 See `AGENTS.md` for ClawHub dry-run and publication steps. See `README.md` for
 client installation commands.
 

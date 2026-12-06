@@ -9,14 +9,18 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 NAME = 'linux-kernel-crash-debug'
 SOURCE = Path(__file__).resolve().parents[1] / 'skills' / NAME
 MANIFESTS = ('SKILL.md', 'SKILL_CN.md')
-RUNTIME_FILES = (*MANIFESTS, 'scripts/agent-crash.sh', *(
-    f'references/{name}.md' for name in (
-        'advanced-commands', 'agentic-heuristics', 'arm64-crash-params',
-        'arm64-lock-analysis', 'case-studies', 'debug-tools-guide',
-        'evidence-first-workflow', 'kdump-setup-guide', 'parallel-analysis', 'sources',
-        'vmcore-format',
-    )
-))
+REFERENCES = (
+    'advanced-commands', 'agentic-heuristics', 'case-studies', 'debug-tools-guide',
+    'evidence-first-workflow', 'kdump-setup-guide', 'parallel-analysis', 'sources',
+    'vmcore-format',
+    'arch/arm64', 'arch/arm64-crash-params', 'arch/arm64-lock-analysis', 'arch/x86_64',
+)
+# English references are what agents load; references/zh/ mirrors them for human readers.
+RUNTIME_FILES = (
+    *MANIFESTS, 'scripts/agent-crash.sh',
+    *(f'references/{name}.md' for name in REFERENCES),
+    *(f'references/zh/{name}.md' for name in REFERENCES),
+)
 OPENCLAW_METADATA = f'''metadata:
   openclaw:
     requires:

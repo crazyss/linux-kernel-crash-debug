@@ -1,7 +1,6 @@
 # ARM64 Crash 命令关键地址参数详解
 
-> Language note: Chinese explanations and original source titles are optional companion material. Follow the user’s preferred language and translate relevant passages when needed; no locale is required.
-
+> 中文阅读版，以英文版 `references/arch/arm64-crash-params.md` 为准。
 
 > **本文档解析 ARM64 平台在 raw RAM、VMCOREINFO 缺失/损坏或旧工具无法自动解析时，`crash` 需要的地址参数**。标准 kdump vmcore 应先尝试 `crash vmlinux vmcore`，因为现代转储会通过 VMCOREINFO 携带这些布局信息。
 >
@@ -13,10 +12,10 @@
 
 ```bash
 crash \
-  -m vabits_actual=<运行时VA位宽> \
-  -m phys_offset=<物理基地址> \
-  -m kimage_voffset=<VA-PA偏移> \
-  --kaslr=<已验证的0x十六进制偏移> \
+  -m vabits_actual=<runtime-va-bits> \
+  -m phys_offset=<phys-base> \
+  -m kimage_voffset=<va-pa-offset> \
+  --kaslr=<verified-0x-hex-offset> \
   vmlinux \
   vmcore
 ```
@@ -279,7 +278,7 @@ crash> vtop <addr>     # 测试地址转换是否正常
 
 ## 9. 参考资料
 
-完整引用列表见 `references/sources.md`，关键源：
+完整引用列表见 `references/zh/sources.md`，关键源：
 
 - [Kernel panic 实验室 - Crash 分析中关键地址参数的含义](https://mp.weixin.qq.com/s/UPI8j-GacIPFStX_dbNP9Q)
 - [VMCOREINFO - The Linux Kernel documentation](https://docs.kernel.org/admin-guide/kdump/vmcoreinfo.html)

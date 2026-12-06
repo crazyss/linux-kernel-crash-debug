@@ -30,6 +30,7 @@ jobs:
         run: |
           bash -n skills/linux-kernel-crash-debug/scripts/agent-crash.sh
           python3 .github/tests/test_agent_crash.py
+          python3 .github/tests/test_bilingual_alignment.py
 
       - uses: actions/setup-node@v6
         with:

@@ -16,6 +16,7 @@
 - **高级技巧**：内存分析、链表遍历、地址翻译
 - **生产环境检测**：pstore/ramoops、watchdog、KFENCE、KCSAN 与 drgn 自动化
 - **定点取证打法**：KMSAN 来源链、DMA 映射核对、按任务故障注入、条件轨迹捕获与 RCU stall 差分（[操作方案](skills/linux-kernel-crash-debug/references/debug-tools-guide.md#8-targeted-playbooks-close-a-specific-evidence-gap)、[RCU 判读](skills/linux-kernel-crash-debug/references/evidence-first-workflow.md#521-rcu-stalls-compare-the-same-grace-period)）
+- **架构说明**：x86_64 与 ARM64 各有独立指南（故障解码、寄存器、栈、参数恢复），仅在转储的 `MACHINE` 匹配时加载
 - **实战案例**：kernel BUG、死锁、OOM、NULL 指针、栈溢出
 - **vmcore 知识**：ELF 格式、VMCOREINFO、转储文件类型
 
@@ -39,12 +40,12 @@ npx skills@1.9.0 add crazyss/linux-kernel-crash-debug --skill linux-kernel-crash
 
 ### 手动安装
 
-OpenClaw 用户可从项目发布页下载 `linux-kernel-crash-debug.skill`。在下载目录中执行以下命令，把 `v1.6.1` 换成所选的发布标签。命令用 `gh` 查询 GitHub 为该发布资产记录的 SHA-256，再用 `sha256sum` 校验本地文件。 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
+OpenClaw 用户可从项目发布页下载 `linux-kernel-crash-debug.skill`。在下载目录中执行以下命令，把 `v1.7.0` 换成所选的发布标签。命令用 `gh` 查询 GitHub 为该发布资产记录的 SHA-256，再用 `sha256sum` 校验本地文件。 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
 
 ```bash
 (
   set -euo pipefail
-  tag=v1.6.1
+  tag=v1.7.0
   asset=linux-kernel-crash-debug.skill
   digest=$(gh api "repos/crazyss/linux-kernel-crash-debug/releases/tags/$tag" \
     --jq '.assets[] | select(.name == "linux-kernel-crash-debug.skill") | .digest // empty')
@@ -84,7 +85,7 @@ crash> kmem <addr>      # 内存分析
 
 ## 技能源文件
 
-[技能目录](skills/linux-kernel-crash-debug/)包含 `SKILL.md`、`SKILL_CN.md`、`scripts/` 和 `references/`。两个发布包均从这里生成，包内的技能入口带有 OpenClaw 所需的 Linux 和 `crash` 依赖声明。
+[技能目录](skills/linux-kernel-crash-debug/)包含 `SKILL.md`、`SKILL_CN.md`、`scripts/` 和 `references/`。`SKILL.md` 是精简入口，按需路由到 `references/`，架构说明在 `references/arch/`。Agent 加载的是英文文件，`SKILL_CN.md` 与 `references/zh/` 是中文阅读副本，由 CI 测试保持对齐。两个发布包均从这里生成，包内的技能入口带有 OpenClaw 所需的 Linux 和 `crash` 依赖声明。
 
 ## 使用方法
 

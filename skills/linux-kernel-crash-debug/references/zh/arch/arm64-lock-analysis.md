@@ -1,7 +1,6 @@
 # ARM64 锁指针与 mutex owner 反推
 
-> Language note: Chinese explanations and original source titles are optional companion material. Follow the user’s preferred language and translate relevant passages when needed; no locale is required.
-
+> 中文阅读版，以英文版 `references/arch/arm64-lock-analysis.md` 为准。
 
 本文说明任务阻塞在 `mutex_lock()`、`__mutex_lock()` 或 rwsem 慢路径时，如何从 ARM64 反汇编和栈帧恢复锁地址，并继续定位持锁任务。
 

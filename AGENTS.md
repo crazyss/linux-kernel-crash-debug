@@ -23,7 +23,7 @@ release cycle. Treat it as an operational runbook, not as runtime skill content.
 
 ## Repository and Artifact Invariants
 
-The runtime skill is whitelist-only. It currently contains exactly these 14
+The runtime skill is whitelist-only. It currently contains exactly these 29
 files. The portable source lives in `skills/linux-kernel-crash-debug/` so
 `npx skills` copies just the skill folder.
 
@@ -33,8 +33,6 @@ SKILL_CN.md
 scripts/agent-crash.sh
 references/advanced-commands.md
 references/agentic-heuristics.md
-references/arm64-crash-params.md
-references/arm64-lock-analysis.md
 references/case-studies.md
 references/debug-tools-guide.md
 references/evidence-first-workflow.md
@@ -42,7 +40,30 @@ references/kdump-setup-guide.md
 references/parallel-analysis.md
 references/sources.md
 references/vmcore-format.md
+references/arch/arm64.md
+references/arch/arm64-crash-params.md
+references/arch/arm64-lock-analysis.md
+references/arch/x86_64.md
+references/zh/<each of the 13 files above under references/, same sub-path>
 ```
+
+Loading is progressive. `SKILL.md` holds only the common material (evidence
+rules, safety contract, wrapper directives, core workflow) and a routing table.
+Architecture-specific material lives under `references/arch/`: one entry file per
+architecture (`arm64.md`, `x86_64.md`) sharing the same section numbers, plus
+deeper ARM64 derivation files. Add a new architecture as one more file there and
+one more routing row; do not grow `SKILL.md`. `.github/tests/test_bilingual_alignment.py`
+fails if `SKILL.md` exceeds 200 lines.
+
+English is canonical and is what agents load. `SKILL_CN.md` and `references/zh/`
+are Chinese reading copies. A Chinese file mirrors its English file's headings
+(including numbering), code-block commands, table shapes, list items, links and
+file references; only prose and code comments are translated. Edit the English
+file first, then update the mirror and run
+`python3 .github/tests/test_bilingual_alignment.py` (add `--pair references/<path>.md`
+to check one pair). New runtime files must also be added to `REFERENCES` in
+`.github/package-skill.py` and be tracked by git, because the release workflow
+compares the archive with the tracked file list.
 
 Do not copy the whole local `scripts/` directory into a staging folder without
 checking it first. An untracked helper once made a local dry-run report 14 files
@@ -90,7 +111,7 @@ Important distinctions:
   `crash vmlinux vmcore`. ARM64 `-m` address parameters are a recovery path for
   raw RAM or damaged/missing VMCOREINFO, not the normal distro command.
 - When guidance changes, update English and Chinese entry points plus
-  `references/kdump-setup-guide.md` as needed.
+  `references/kdump-setup-guide.md` (and its `references/zh/` mirror) as needed.
 
 Useful primary references:
 
@@ -193,7 +214,7 @@ to discover skills. Check the public listing separately from the install result.
 
 6. The GitHub ZIP is a user download artifact, not a ClawHub input file. It does
    not block ClawHub publication because the publish directory contains only the
-   extracted 14 runtime files.
+   extracted 29 runtime files.
 
 ## ClawHub Publish and Verification Procedure
 
@@ -312,7 +333,7 @@ registry upload; it does not authorize unrelated live-kernel actions.
 4. **Align documentation and versioning.** Update both manifests, affected
    references, the changelog, and comparison links. Record upstream sources that
    shaped the fix. Keep manual GDB/interpreter examples explicitly human-only
-   and offline. Preserve the 14-file runtime whitelist and Linux/crash metadata.
+   and offline. Preserve the 29-file runtime whitelist and Linux/crash metadata.
 5. **Validate the actual boundary.** Run diff checks, Bash syntax checks, YAML
    parsing, forbidden-trigger searches, and the repository boundary tests.
    `.github/tests/test_agent_crash.py` uses fake crash/timeout executables to
@@ -332,7 +353,7 @@ registry upload; it does not authorize unrelated live-kernel actions.
 8. **Verify the downloaded assets.** Download `.skill` and the clean source ZIP
    using `gh release download` into a temporary directory. Run `unzip -t`,
    compute SHA-256, normalize the ZIP's top-level prefix, and verify exactly the
-   14 expected file paths. Compare each extracted file's bytes against the
+   29 expected file paths. Compare each extracted file's bytes against the
    dry-run directory as well as comparing filenames. Record both asset hashes
    in the release notes. Never upload the ZIP itself as a runtime skill file.
 9. **Publish with real provenance.** Use the verified extracted assets or the
