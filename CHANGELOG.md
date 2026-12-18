@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-18
+
+### Changed
+
+- Restored GitHub repository and issue tracker links directly below the title
+  in both English and Chinese skill guides.
+
 ## [1.7.0] - 2026-12-06
 
 ### Changed
@@ -252,7 +259,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Issue templates.
 - `CLAUDE.md` with project guidance.
 
-[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.5.4...v1.6.0

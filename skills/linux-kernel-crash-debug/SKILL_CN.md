@@ -3,10 +3,12 @@ name: linux-kernel-crash-debug
 description: 使用证据优先的 vmcore 分析、crash 工具和内存/并发调试工具定位 x86_64 与 ARM64 平台的 Linux 内核崩溃。当用户提到 kernel crash、kernel panic、vmcore、内核转储、oops、pstore/ramoops、soft/hard lockup、hung task、OOM、回归二分、mutex owner、ARM64 锁指针反推、KASAN、KFENCE、KCSAN、KMSAN、DMA API 调试、fail-nth、条件轨迹捕获、RCU stall、Lockdep、drgn、Kprobes、Kmemleak、内存损坏、越界、UAF、数据竞争、死锁或内存泄漏时，使用此 skill。
 compatibility: 分析环境须为 Linux，并提供 Bash、GNU coreutils 和 crash。使用匹配的 vmlinux 和 vmcore 文件。
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
 ---
 
 # Linux Kernel Crash Debugging
+
+[GitHub 仓库](https://github.com/crazyss/linux-kernel-crash-debug) · [报告问题](https://github.com/crazyss/linux-kernel-crash-debug/issues)
 
 本 skill 指导如何使用 crash 工具分析 Linux 内核崩溃转储。
 本文件只保留每次分析都需要的内容。架构说明、命令语法、检测工具指南和案例研究，按下方
