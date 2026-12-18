@@ -5,9 +5,11 @@
 **Linux Kernel Crash Debug Skill** guides evidence-first Linux kernel crash analysis using the crash utility, with workflows, reference material, and an offline analysis wrapper for agents.
 
 > [!TIP]
-> **v1.8.0 highlight · Install one skill and investigate crashes with parallel subagents**
+> **v1.8.1 highlight · Install one skill and investigate crashes with parallel subagents**
 >
 > When the host allows delegation, the main agent can assign the fault site, log timeline, task dependencies and memory objects to separate subagents, then cross-check their findings. No extra roles are required. If delegation is unavailable, the main agent runs the checks sequentially.
+>
+> Before delegation, v1.8.1 checks whether the host shares conversation history or attachments. Live tracing and kdump setup are reserved for human operators.
 >
 > [See the example and platform guide](#parallel-investigation-with-the-skill-alone) · [Open an issue](https://github.com/crazyss/linux-kernel-crash-debug/issues/new/choose) · [Submit a fix](https://github.com/crazyss/linux-kernel-crash-debug/compare)
 
@@ -54,7 +56,7 @@ Bash, GNU coreutils, and access to the offline dump and matching `vmlinux`.
 ### Manual installation
 
 For OpenClaw, download `linux-kernel-crash-debug.skill` from the project's
-release page. In the download directory, replace `v1.8.0` with the exact tag
+release page. In the download directory, replace `v1.8.1` with the exact tag
 you selected. Use `gh` and `sha256sum` to check the file against the SHA-256
 digest recorded by GitHub for that release asset.
 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
@@ -62,7 +64,7 @@ digest recorded by GitHub for that release asset.
 ```bash
 (
   set -euo pipefail
-  tag=v1.8.0
+  tag=v1.8.1
   asset=linux-kernel-crash-debug.skill
   digest=$(gh api "repos/crazyss/linux-kernel-crash-debug/releases/tags/$tag" \
     --jq '.assets[] | select(.name == "linux-kernel-crash-debug.skill") | .digest // empty')

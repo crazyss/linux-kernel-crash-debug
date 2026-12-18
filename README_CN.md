@@ -5,9 +5,11 @@
 **Linux Kernel Crash Debug Skill** 提供基于 crash 工具的 Linux 内核崩溃分析流程、参考资料和供 agent 使用的离线分析封套，强调证据优先。
 
 > [!TIP]
-> **v1.8.0 亮点 · 只装一个 Skill，多个子 Agent 并行排查宕机**
+> **v1.8.1 亮点 · 只装一个 Skill，多个子 Agent 并行排查宕机**
 >
 > 在支持并允许委派的会话中，主 Agent 可以让子 Agent 分头核对故障指令、日志时间线、任务等待关系和内存对象，再交叉验证结论。无需另装角色。无法委派时，主 Agent 会顺序完成检查。
+>
+> v1.8.1 在分工前会检查宿主是否自动共享对话历史或附件。在线跟踪与 kdump 配置仅限运维人员执行。
 >
 > [查看示例和五个平台的使用说明](#安装一次按需并行分析) · [提交 Issue](https://github.com/crazyss/linux-kernel-crash-debug/issues/new/choose) · [提交修复 PR](https://github.com/crazyss/linux-kernel-crash-debug/compare)
 
@@ -47,12 +49,12 @@ npx skills@1.9.0 add crazyss/linux-kernel-crash-debug --skill linux-kernel-crash
 
 ### 手动安装
 
-OpenClaw 用户可从项目发布页下载 `linux-kernel-crash-debug.skill`。在下载目录中执行以下命令，把 `v1.8.0` 换成所选的发布标签。命令用 `gh` 查询 GitHub 为该发布资产记录的 SHA-256，再用 `sha256sum` 校验本地文件。 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
+OpenClaw 用户可从项目发布页下载 `linux-kernel-crash-debug.skill`。在下载目录中执行以下命令，把 `v1.8.1` 换成所选的发布标签。命令用 `gh` 查询 GitHub 为该发布资产记录的 SHA-256，再用 `sha256sum` 校验本地文件。 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
 
 ```bash
 (
   set -euo pipefail
-  tag=v1.8.0
+  tag=v1.8.1
   asset=linux-kernel-crash-debug.skill
   digest=$(gh api "repos/crazyss/linux-kernel-crash-debug/releases/tags/$tag" \
     --jq '.assets[] | select(.name == "linux-kernel-crash-debug.skill") | .digest // empty')

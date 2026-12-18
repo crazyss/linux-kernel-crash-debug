@@ -3,7 +3,7 @@ name: linux-kernel-crash-debug
 description: Analyze Linux kernel crashes offline with evidence-first vmcore workflows and the crash utility. Use for kernel panic, oops, vmcore or kernel dump analysis on x86_64 and ARM64, soft/hard lockup, hung task, RCU stall, OOM, deadlock, mutex ownership, ARM64 lock-pointer recovery, pstore/ramoops, regression bisection, and memory bugs (use-after-free, out-of-bounds, leak, corruption) with KASAN, KFENCE, KCSAN, KMSAN, Lockdep, or drgn. Agents run only the bundled offline read-only wrapper (agent-crash.sh triage first) and use built-in subagents for independent checks when permitted; live-host and kdump-setup material is human-operator reference.
 compatibility: Linux analysis environment with Bash, GNU coreutils, and crash. Use matching vmlinux and vmcore files.
 metadata:
-  version: "1.8.0"
+  version: "1.8.1"
 ---
 
 # Linux Kernel Crash Debugging
