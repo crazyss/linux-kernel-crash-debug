@@ -9,6 +9,7 @@ on:
     tags: ['v*']
     paths:
       - 'skills/**'
+      - '.qoder/agents/**'
       - '.github/package-skill.py'
       - '.github/tests/**'
       - '.github/workflows/release.yml'
@@ -75,7 +76,7 @@ jobs:
           # Keep this forbidden-path expression aligned with .gitattributes.
           git archive --format=zip --prefix=source/ -o "$package_root/source.zip" HEAD
           unzip -Z1 "$package_root/source.zip" > "$package_root/source-files.txt"
-          forbidden='\.gitignore$|\.gitattributes$|\.github/|\.agents/|\.firecrawl/|^[^/]*/LICENSE$|^[^/]*/CONTRIBUTING\.md$|^[^/]*/CHANGELOG\.md$|^[^/]*/CLAUDE\.md$|^[^/]*/AGENTS\.md$|^[^/]*/README\.md$|^[^/]*/README_CN\.md$'
+          forbidden='\.gitignore$|\.gitattributes$|\.github/|\.agents/|\.qoder/|\.firecrawl/|^[^/]*/LICENSE$|^[^/]*/CONTRIBUTING\.md$|^[^/]*/CHANGELOG\.md$|^[^/]*/CLAUDE\.md$|^[^/]*/AGENTS\.md$|^[^/]*/README\.md$|^[^/]*/README_CN\.md$'
           diff -u "$package_root/source-files.txt" \
             <(grep -Ev "$forbidden" "$package_root/source-files.txt")
           diff -u <(git ls-files 'skills/linux-kernel-crash-debug/**' | sort) \

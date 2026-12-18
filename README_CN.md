@@ -4,6 +4,13 @@
 
 **Linux Kernel Crash Debug Skill** 提供基于 crash 工具的 Linux 内核崩溃分析流程、参考资料和供 agent 使用的离线分析封套，强调证据优先。
 
+> [!TIP]
+> **v1.8.0 亮点 · 只装一个 Skill，多个子 Agent 并行排查宕机**
+>
+> 在支持并允许委派的会话中，主 Agent 可以让子 Agent 分头核对故障指令、日志时间线、任务等待关系和内存对象，再交叉验证结论。无需另装角色。无法委派时，主 Agent 会顺序完成检查。
+>
+> [查看示例和五个平台的使用说明](#安装一次按需并行分析) · [提交 Issue](https://github.com/crazyss/linux-kernel-crash-debug/issues/new/choose) · [提交修复 PR](https://github.com/crazyss/linux-kernel-crash-debug/compare)
+
 本技能最初面向 OpenClaw 发布，通过 [ClawHub](https://clawhub.ai/crazyss/skills/linux-kernel-crash-debug) 分发。ClawHub 仍是主要发布渠道，GitHub Releases 和 `npx skills` 提供其他安装入口。
 
 如果这个技能对你有帮助，欢迎在 [GitHub 点个 Star](https://github.com/crazyss/linux-kernel-crash-debug)。
@@ -40,12 +47,12 @@ npx skills@1.9.0 add crazyss/linux-kernel-crash-debug --skill linux-kernel-crash
 
 ### 手动安装
 
-OpenClaw 用户可从项目发布页下载 `linux-kernel-crash-debug.skill`。在下载目录中执行以下命令，把 `v1.7.1` 换成所选的发布标签。命令用 `gh` 查询 GitHub 为该发布资产记录的 SHA-256，再用 `sha256sum` 校验本地文件。 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
+OpenClaw 用户可从项目发布页下载 `linux-kernel-crash-debug.skill`。在下载目录中执行以下命令，把 `v1.8.0` 换成所选的发布标签。命令用 `gh` 查询 GitHub 为该发布资产记录的 SHA-256，再用 `sha256sum` 校验本地文件。 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
 
 ```bash
 (
   set -euo pipefail
-  tag=v1.7.1
+  tag=v1.8.0
   asset=linux-kernel-crash-debug.skill
   digest=$(gh api "repos/crazyss/linux-kernel-crash-debug/releases/tags/$tag" \
     --jq '.assets[] | select(.name == "linux-kernel-crash-debug.skill") | .digest // empty')
@@ -64,7 +71,18 @@ OpenClaw 用户可从项目发布页下载 `linux-kernel-crash-debug.skill`。�
 | Codex、Cursor、Gemini CLI | `.agents/skills/` | `~/.agents/skills/` |
 | Claude Code | `.claude/skills/` | `~/.claude/skills/` |
 | Google Antigravity CLI（`agy`） | `.agents/skills/` | `~/.gemini/config/skills/` |
+| Qoder CLI / IDE | `.qoder/skills/` | `~/.qoder/skills/` |
 | OpenClaw | `<workspace>/skills/` | `~/.openclaw/skills/` |
+
+### 安装一次，按需并行分析
+
+只需将上面的完整技能目录安装到所用软件的技能路径。启动支持委派的会话后，可以直接提出以下请求。
+
+> 使用 linux-kernel-crash-debug 分析这份转储。请启动子 Agent 并行核对故障指令、时间线和任务等待关系，最后由主 Agent 复核结论。若无法委派，说明原因并继续。
+
+[并行取证指南](skills/linux-kernel-crash-debug/references/zh/parallel-analysis.md)包含 OpenClaw、Codex、Claude Code、Antigravity 和 Qoder 的调用方式。主 Agent 按需生成临时任务。默认只传脱敏片段，子 Agent 无需访问原始转储。宿主不支持或不允许委派时，主 Agent 顺序完成。安装技能不会开启平台权限，也不会向项目或用户目录写入角色定义。
+
+如需在 Qoder 中手动点名固定角色，可选用[项目角色模板](.qoder/agents/crash-evidence-collector.md)。常规并行分析无需这一步。
 
 ## 快速开始
 
@@ -96,12 +114,19 @@ crash> kmem <addr>      # 内存分析
 - kernel oops 调试
 - 内核崩溃调试
 
+## 从内核邮件学习排障
+
+[86 个 Lore 案例](.github/research/kernel-lore-crash-cases.zh-CN.md)可按症状、函数和命令检索，其中 50 例明确使用了转储。[案例总结与项目改进](.github/research/kernel-lore-project-review.zh-CN.md)按诊断思路归类，说明证据能支持哪些结论。两份资料都只保留在仓库中。随技能安装的[案例 17–20](skills/linux-kernel-crash-debug/references/zh/case-studies.md#case-17-nfsv4-卸载与槽位生命周期)分别讨论 NFSv4、RAID5、ARM64 和 SRP。
+
 ## 参与贡献
 
-欢迎参与贡献！请查看 [CONTRIBUTING.md](CONTRIBUTING.md) 了解详情。
+如果子 Agent 没有启动、分析遗漏了关键证据，或你遇到其他问题，欢迎反馈。
 
-- 通过 [Issues](https://github.com/crazyss/linux-kernel-crash-debug/issues) 报告问题或请求功能
-- 通过 Pull Requests 提交改进
+- **报告问题**　[新建 Issue](https://github.com/crazyss/linux-kernel-crash-debug/issues/new/choose)，附上所用软件及版本、Skill 版本、复现步骤、预期和实际结果。
+- **提交改进**　欢迎[发起 Pull Request](https://github.com/crazyss/linux-kernel-crash-debug/compare)，改进提示词、平台适配、脚本或文档。详见[贡献指南](CONTRIBUTING.md)。
+- **分享修复补丁**　也可以在[相关 Issue](https://github.com/crazyss/linux-kernel-crash-debug/issues) 中贴出脱敏后的最小 diff 或公开补丁链接，说明适用版本和验证结果。
+
+公开反馈前请移除主机名、私有路径和凭据。请勿上传原始 `vmcore` 或未经脱敏的日志。
 
 ## 资源链接
 

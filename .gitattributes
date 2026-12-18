@@ -22,6 +22,7 @@
 #   - LICENSE                      GitHub repo metadata
 #   - CLAUDE.md                    guidance for Claude Code in this repo
 #   - AGENTS.md                    release and verifier runbook for agents
+#   - .qoder/agents/               project roles, also shown as templates in the skill
 #   - .github/                     GitHub platform configuration
 #   - .agents/rules/               Claude Code rules for maintainers
 #                                  (NOT for skill consumers - they install
@@ -47,6 +48,8 @@
 .github/**             export-ignore
 .agents                export-ignore
 .agents/**             export-ignore
+.qoder                 export-ignore
+.qoder/**              export-ignore
 .firecrawl             export-ignore
 .firecrawl/**          export-ignore
 LICENSE                export-ignore

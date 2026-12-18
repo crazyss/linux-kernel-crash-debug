@@ -9,10 +9,13 @@ Run all checks:      python3 -I .github/tests/test_bilingual_alignment.py
 Check one pair:      python3 -I .github/tests/test_bilingual_alignment.py --pair references/arch/x86_64.md
 """
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from zipfile import ZipFile
 
 SKILL = Path(__file__).resolve().parents[2] / 'skills/linux-kernel-crash-debug'
 REFS = SKILL / 'references'
@@ -212,6 +215,55 @@ def compare_pair(en_path: Path, zh_path: Path) -> list:
 
 
 class BilingualAlignment(unittest.TestCase):
+    def test_standalone_archives_include_native_dispatch_and_child_briefs(self):
+        """Exercise the installed files without any host-specific agent directories."""
+        packager = Path(__file__).resolve().parents[1] / 'package-skill.py'
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run([sys.executable, '-I', str(packager), tmp], cwd=tmp,
+                           check=True, stdout=subprocess.DEVNULL)
+            packages = sorted(Path(tmp).iterdir())
+            self.assertEqual([p.suffix for p in packages], ['.zip', '.skill'])
+            for package in packages:
+                with self.subTest(package=package.name), ZipFile(package) as z:
+                    prefix = package.stem + '/' if package.suffix == '.zip' else ''
+                    self.assertIn(prefix + 'scripts/agent-crash.sh', z.namelist())
+                    for entry, folder in [('SKILL.md', 'references/'),
+                                          ('SKILL_CN.md', 'references/zh/')]:
+                        guide = folder + 'parallel-analysis.md'
+                        self.assertIn(guide, z.read(prefix + entry).decode())
+                        dispatch = z.read(prefix + guide).decode().split('## 6.', 1)[0]
+                        for tool in ['sessions_spawn', 'spawn_agent', 'Agent',
+                                     'invoke_subagent', 'Qoder', 'general-purpose']:
+                            self.assertIn(tool, dispatch)
+                        self.assertNotIn('crash-evidence-collector', dispatch)
+                        briefs = re.findall(r'```text\n(.*?)\n```', dispatch, re.S)
+                        excerpt, wrapper = [b for b in briefs if 'MODE:' in b]
+                        self.assertIn('MODE: EXCERPT', excerpt)
+                        self.assertIn('Do not use tools', excerpt)
+                        self.assertNotIn('VMCORE=', excerpt)
+                        self.assertIn('MODE: WRAPPER', wrapper)
+                        self.assertIn('scripts/agent-crash.sh', wrapper)
+                        self.assertIn('8 wrapper calls', wrapper)
+                        for brief in (excerpt, wrapper):
+                            for field in ['LANE', 'DUMP QUALITY', 'FINDINGS',
+                                          'NOT ESTABLISHED', 'GAPS', 'CONFIDENCE']:
+                                self.assertIn(field, brief.upper())
+
+    def test_parallel_guides_ship_the_project_qoder_role(self):
+        # The portable skill includes a copyable role, never an active host config.
+        role = SKILL.parents[1] / '.qoder/agents/crash-evidence-collector.md'
+        definition = role.read_text(encoding='utf-8').strip()
+        self.assertTrue(definition.startswith('---\nname: crash-evidence-collector\n'))
+        self.assertIn('\ntools: Bash\n---\n', definition)
+        self.assertFalse((SKILL / '.qoder').exists())
+        for path in (REFS / 'parallel-analysis.md', ZH / 'parallel-analysis.md'):
+            with self.subTest(path=path):
+                guide = path.read_text(encoding='utf-8')
+                section = guide.split('### Qoder CLI / IDE\n', 1)[-1].split('\n### ', 1)[0]
+                self.assertIn('```markdown\n' + definition + '\n```', section)
+                self.assertIn('`@crash-evidence-collector`', section)
+                self.assertIn('`/crash-evidence-collector`', section)
+
     def test_every_english_file_has_a_clean_mirror(self):
         for en in english_files():
             with self.subTest(file=en.relative_to(SKILL).as_posix()):

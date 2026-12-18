@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-18
+
+### Added
+
+- Parallel evidence collection using built-in subagents after a single skill
+  install. OpenClaw, Codex, Claude Code, Antigravity and Qoder share a task
+  and return format. The parent verifies findings and completes unavailable
+  checks sequentially. Named roles remain optional.
+- Separate briefs for sanitized excerpts and authorized offline wrapper
+  queries. Added an optional Qoder project role and standalone archive tests.
+- Two restricted wrapper operations, `cpu-backtrace` for one CPU and
+  `inspect-field` for a direct structure member's offset or value.
+- Four bilingual case studies on NFSv4 callback lifetime, RAID5 waits,
+  ARM64 register evidence and a reverted SRP fix. The repository also includes
+  an 86-case Lore index, a diagnostic review and ten paired exercises.
+
+### Changed
+
+- The investigation workflow now tracks observation times, missing wait
+  dependencies, target-build patch status and actual failure-path coverage.
+- Triage highlights early warnings, RCU stalls, blocked tasks and list damage,
+  and reports how many matches were omitted from the event index.
+
+### Fixed
+
+- Parse the `ps -m` task state so `[UN]` waiters are retained and command names
+  cannot masquerade as blocked tasks. Flag empty or unrecognized output.
+
 ## [1.7.1] - 2026-12-18
 
 ### Changed
@@ -259,7 +287,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Issue templates.
 - `CLAUDE.md` with project guidance.
 
-[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/crazyss/linux-kernel-crash-debug/compare/v1.6.0...v1.6.1

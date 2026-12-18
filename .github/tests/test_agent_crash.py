@@ -79,6 +79,71 @@ print(os.path.realpath(sys.argv[-1]))
                 self.assertNotEqual(self.invoke(*args, paths=False).returncode, 0)
                 self.assertFalse(self.record.exists())
 
+    def test_targeted_queries_reject_extra_syntax_before_crash(self):
+        cases = [('cpu-backtrace',), ('cpu-backtrace', '1', '2'),
+                 ('inspect-field', 'page'), ('inspect-field', 'page', 'flags', '1', '2')]
+        for cpu in ('', '-1', '01', '100000', '0-2', '1,4', '0x10', '1\nquit', '1 '):
+            cases.append(('cpu-backtrace', cpu))
+        for identifier in ('', '-p', 'a.b', 'a,b', 'a[0]', 'a->b', 'a b', '1a',
+                           'a;quit', 'a|id', 'a\n!id', 'a\r', 'a' * 129):
+            cases.extend([('inspect-field', identifier, 'flags'),
+                          ('inspect-field', 'page', identifier, 'ffff')])
+        for addr in ('', '0x', '-r', 'ffff:1', '1+1', '1 2', 'ffff>file',
+                     'ffff\n!id', '0x0x1', 'f' * 17):
+            cases.append(('inspect-field', 'page', 'flags', addr))
+        for args in cases:
+            with self.subTest(args=args):
+                self.assertNotEqual(self.invoke(*args).returncode, 0)
+                self.assertFalse(self.record.exists())
+
+    def test_targeted_queries_emit_one_exact_command(self):
+        cases = [(('cpu-backtrace', '0'), 'bt -c 0'),
+                 (('cpu-backtrace', '141'), 'bt -c 141'),
+                 (('inspect-field', 'rpc_task', 'tk_calldata'), 'struct -o rpc_task.tk_calldata'),
+                 (('inspect-field', 'rpc_task', 'tk_calldata', 'ffffABCD'),
+                  'struct -x rpc_task.tk_calldata 0xffffABCD'),
+                 (('inspect-field', 'task_struct', '__state', '0x1234'),
+                  'struct -x task_struct.__state 0x1234')]
+        for args, command in cases:
+            with self.subTest(args=args):
+                result = self.invoke(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                call = json.loads(self.record.read_text())
+                self.assertEqual(call['stdin'], f'set scroll off\n{command}\nquit\n')
+                self.assertIn('--no_crashrc', call['argv'])
+                self.record.unlink()
+
+    def test_ps_m_state_column_and_unrecognized_rows(self):
+        # Synthetic rows in the format seen in the RAID5 discussion (A4).
+        waiter = '[0 00:15:50.424] [UN]  PID: 876  TASK: ffff1000 CPU: 1 COMMAND: "worker"'
+        idle = '[ 12 04:03:02.002] [IN] PID: 20  TASK: ffff2000 CPU: 0 COMMAND: "has UN text"'
+        plain = '[ 12 04:03:02.002] UN PID: 25 TASK: ffff3000 CPU: 1 COMMAND: "waiter"'
+        for macro in ('flow-deadlock', 'flow-lockdown'):
+            for rows, expected in [(waiter + '\n' + idle, waiter), (idle, 'No UN tasks'),
+                                   (plain, plain),
+                                   (waiter + '\nunknown format', 'may be incomplete'),
+                                   ('unsupported output', 'may be incomplete'),
+                                   ('', 'may be incomplete')]:
+                with self.subTest(macro=macro, rows=rows):
+                    self.env['MOCK_CRASH_OUTPUTS'] = json.dumps({'ps -m': rows, 'foreach UN bt': ''})
+                    result = self.invoke(macro)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(expected, result.stdout)
+                    self.assertNotIn('has UN text', result.stdout)
+                    if waiter in rows:
+                        self.assertIn(waiter, result.stdout)
+                    if expected != 'No UN tasks':
+                        self.assertNotIn('No UN tasks', result.stdout)
+
+    def test_triage_early_evidence_outside_log_tail(self):
+        early = ['WARNING: initial event', 'rcu: detected stalls on CPUs/tasks',
+                 'INFO: task worker blocked for more than 120 seconds', 'list_del corruption']
+        self.env['MOCK_CRASH_OUTPUTS'] = json.dumps({'log': '\n'.join(early + ['ordinary'] * 150)})
+        result = self.invoke('triage')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for line in early:
+            self.assertIn(line, result.stdout)
+
     def test_gdb_startup_is_rejected(self):
         (self.root/'.gdbinit').write_text('shell id\n')
         self.assertNotEqual(self.invoke('triage').returncode, 0)
@@ -112,6 +177,8 @@ print(os.path.realpath(sys.argv[-1]))
 
     def test_macro_failures_are_not_hidden_by_later_success(self):
         cases = [(('triage',), 'sys'), (('triage',), 'log'),
+                 (('cpu-backtrace', '141'), 'bt -c 141'),
+                 (('inspect-field', 'page', 'flags', 'ffff'), 'struct -x page.flags 0xffff'),
                  (('flow-oom',), 'ps -G'), (('flow-deadlock',), 'ps -m'),
                  (('flow-lockdown',), 'foreach UN bt'),
                  (('dis-regs', 'panic', '42'), 'bt -f 42'),
@@ -147,6 +214,8 @@ print(os.path.realpath(sys.argv[-1]))
                 result = self.invoke(*macro)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertLess(len(result.stdout.splitlines()), 650)
+                if command == 'log':
+                    self.assertIn('first 120 of 6000 matches', result.stdout)
                 if command == 'bt -a':
                     self.assertIn('Output truncated', result.stdout)
                     self.assertIn('generated line 05999', result.stdout)

@@ -4,6 +4,13 @@
 
 **Linux Kernel Crash Debug Skill** guides evidence-first Linux kernel crash analysis using the crash utility, with workflows, reference material, and an offline analysis wrapper for agents.
 
+> [!TIP]
+> **v1.8.0 highlight · Install one skill and investigate crashes with parallel subagents**
+>
+> When the host allows delegation, the main agent can assign the fault site, log timeline, task dependencies and memory objects to separate subagents, then cross-check their findings. No extra roles are required. If delegation is unavailable, the main agent runs the checks sequentially.
+>
+> [See the example and platform guide](#parallel-investigation-with-the-skill-alone) · [Open an issue](https://github.com/crazyss/linux-kernel-crash-debug/issues/new/choose) · [Submit a fix](https://github.com/crazyss/linux-kernel-crash-debug/compare)
+
 This skill was first published for OpenClaw via [ClawHub](https://clawhub.ai/crazyss/skills/linux-kernel-crash-debug), which remains its primary release channel. GitHub Releases and `npx skills` provide additional installation options.
 
 If the skill helps you, [star it on GitHub](https://github.com/crazyss/linux-kernel-crash-debug).
@@ -47,7 +54,7 @@ Bash, GNU coreutils, and access to the offline dump and matching `vmlinux`.
 ### Manual installation
 
 For OpenClaw, download `linux-kernel-crash-debug.skill` from the project's
-release page. In the download directory, replace `v1.7.1` with the exact tag
+release page. In the download directory, replace `v1.8.0` with the exact tag
 you selected. Use `gh` and `sha256sum` to check the file against the SHA-256
 digest recorded by GitHub for that release asset.
 [GitHub Releases](https://github.com/crazyss/linux-kernel-crash-debug/releases)
@@ -55,7 +62,7 @@ digest recorded by GitHub for that release asset.
 ```bash
 (
   set -euo pipefail
-  tag=v1.7.1
+  tag=v1.8.0
   asset=linux-kernel-crash-debug.skill
   digest=$(gh api "repos/crazyss/linux-kernel-crash-debug/releases/tags/$tag" \
     --jq '.assets[] | select(.name == "linux-kernel-crash-debug.skill") | .digest // empty')
@@ -79,7 +86,18 @@ alongside `scripts/` and `references/`.
 | Codex, Cursor, Gemini CLI | `.agents/skills/` | `~/.agents/skills/` |
 | Claude Code | `.claude/skills/` | `~/.claude/skills/` |
 | Google Antigravity CLI (`agy`) | `.agents/skills/` | `~/.gemini/config/skills/` |
+| Qoder CLI / IDE | `.qoder/skills/` | `~/.qoder/skills/` |
 | OpenClaw | `<workspace>/skills/` | `~/.openclaw/skills/` |
+
+### Parallel investigation with the skill alone
+
+Install the complete skill in your host's skills directory. In a session that supports delegation, try this request.
+
+> Use linux-kernel-crash-debug to investigate this dump. Launch subagents to check the fault site, timeline and wait dependencies in parallel. Verify their findings and finish locally if delegation is unavailable.
+
+The [parallel evidence guide](skills/linux-kernel-crash-debug/references/parallel-analysis.md) covers OpenClaw, Codex, Claude Code, Antigravity and Qoder. The parent builds temporary tasks from the installed skill. Children normally receive only sanitized excerpts. When the host lacks delegation or permission, the parent runs the checks sequentially. Installing the skill grants no additional permissions and creates no persistent roles.
+
+The [Qoder role template](.qoder/agents/crash-evidence-collector.md) is optional for users who want a named collector.
 
 ## Quick Start
 
@@ -116,12 +134,19 @@ Use this skill for Linux kernel debugging tasks such as:
 - crash utility
 - kernel oops debugging
 
+## Learning from kernel mailing lists
+
+The [86-case Lore index](.github/research/kernel-lore-crash-cases.zh-CN.md) and [diagnostic review](.github/research/kernel-lore-project-review.zh-CN.md) are repository-only reading in Chinese. The installed skill includes [Cases 17–20](skills/linux-kernel-crash-debug/references/case-studies.md#case-17-nfsv4-slot-lifetime-across-unmount) on NFSv4 object lifetime, a RAID5 wait cycle, ARM64 register evidence and an SRP fix that was reverted.
+
 ## Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+If a subagent fails to start, an analysis misses key evidence or you encounter another problem, we'd like to hear about it.
 
-- Report bugs or request features via [Issues](https://github.com/crazyss/linux-kernel-crash-debug/issues)
-- Submit improvements via Pull Requests
+- **Report a problem** — [Open an issue](https://github.com/crazyss/linux-kernel-crash-debug/issues/new/choose) with the host and skill versions, steps to reproduce, expected behavior and actual result.
+- **Contribute an improvement** — [Open a pull request](https://github.com/crazyss/linux-kernel-crash-debug/compare) for prompts, platform support, scripts or documentation. See the [contributing guide](CONTRIBUTING.md).
+- **Share a patch** — Post a minimal sanitized diff or a public patch link in the [relevant issue](https://github.com/crazyss/linux-kernel-crash-debug/issues). Include the affected versions and how you verified the fix.
+
+Remove hostnames, private paths and credentials before posting. Never upload raw `vmcore` files or unsanitized logs.
 
 ## Resources
 
