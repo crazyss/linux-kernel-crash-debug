@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Restricted live tracing and kdump setup to human operators in both languages.
+  Agents check inherited context before delegating private evidence.
+- Filter scheduler events by the selected task before enabling collection.
+  Tracing examples reject placeholder targets, keep return probes inside the
+  bounded capture and report cleanup failures with a nonzero exit status.
+
 ## [1.8.0] - 2026-12-18
 
 ### Added

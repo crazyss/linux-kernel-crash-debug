@@ -93,7 +93,7 @@ kernel.org 文档为主：
 - **[DMA API, Part III: Debugging drivers' use of the DMA-API](https://docs.kernel.org/core-api/dma-api.html)**：`dma-api` 控制与计数、映射/解映射约束，含 scatter-gather 的原始 `nents` 规则。
 - **[x86 IOMMU Support](https://docs.kernel.org/arch/x86/iommu.html)**：按设备、地址与原因核对 IOMMU fault；不把架构格式推广到其他平台。
 - **[Fault injection infrastructure](https://docs.kernel.org/fault-injection/fault-injection.html)**：`fail-nth` 单线程单 syscall 用法、优先级、能力特定排除项，以及上游 C harness。
-- **[Event tracing: triggers](https://docs.kernel.org/trace/events.html)**：`traceoff:1` / `snapshot:1`、条件、计数与移除语法。
+- **[Event tracing](https://docs.kernel.org/trace/events.html)** 支持逐事件过滤和限次触发。设置过滤器前，按目标内核核对 [调度事件字段](https://github.com/torvalds/linux/blob/master/include/trace/events/sched.h) 与 tracefs 的 `format`。
 - **[ftrace](https://docs.kernel.org/trace/ftrace.html)**：私有 instance、同步 clock、每 CPU 环形缓冲与 snapshot 语义；先设置过滤再启用，`trace_pipe` 会消费记录。
 - **[Kprobe-based Event Tracing](https://docs.kernel.org/trace/kprobetrace.html)**：`CONFIG_KPROBE_EVENTS`、追加创建与定点删除事件；对 `kprobe_events` 使用 `>` 会截断现有定义，不能用于共享状态的无差别清理。
 - **[RCU stall warnings](https://docs.kernel.org/RCU/stallwarn.html)**：同轮 GP 的 CPU/task、softirq 进度与稳定栈比较，以及 GP kthread 饥饿。

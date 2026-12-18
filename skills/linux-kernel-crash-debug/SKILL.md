@@ -41,12 +41,12 @@ Default to offline, read-only analysis. Treat `sudo`, module load/unload, boot
 or service configuration, writes under debugfs or `/proc/sys`, live tracing,
 and SysRq actions as live-host mutations.
 
-- Do not perform a mutation unless the user explicitly authorizes the exact
-  host and action and confirms a lab or approved maintenance context. If the
-  environment is unknown, stop after read-only checks and provide a runbook.
-- Before authorized tracing or detector changes, record the baseline, set a
-  narrow target and time limit, choose a protected output path, and define the
-  cleanup/rollback command. Apply cleanup in the same session and report it.
+- Parent and child agents must stay offline even when an operator has approval.
+  Review supplied evidence and describe any missing capture for the operator.
+- Only a human operator with explicit authorization for the exact host and action
+  in a lab or approved maintenance window may run live steps. Record the baseline,
+  target, duration, protected output and rollback plan first. Clean up in the
+  same session, verify restoration and report any remaining changes.
 - Minimize captured arguments and payloads. Trace output and vmcores may expose
   credentials, paths, keys, and process memory; never upload or share them
   without explicit approval and an approved sanitization process.

@@ -249,6 +249,33 @@ class BilingualAlignment(unittest.TestCase):
                                           'NOT ESTABLISHED', 'GAPS', 'CONFIDENCE']:
                                 self.assertIn(field, brief.upper())
 
+    def test_live_tracing_recipes_are_scoped_and_operator_only(self):
+        """Parse operator examples without running them or accessing tracefs."""
+        for folder in (REFS, ZH):
+            guide = (folder / 'debug-tools-guide.md').read_text(encoding='utf-8')
+            recipes = [block for block in re.findall(r'```bash\n(.*?)\n```', guide, re.S)
+                       if '/tracing_on' in block or '/kprobe_events' in block]
+            self.assertEqual(len(recipes), 3)
+            for index, recipe in enumerate(recipes):
+                with self.subTest(folder=folder, recipe=index):
+                    subprocess.run(['bash', '-n'], input=recipe, text=True, check=True)
+                    self.assertIn('OPERATOR-ONLY', recipe.splitlines()[0])
+                    self.assertLess(recipe.index('|| exit 2'), recipe.index('mkdir "$inst"'))
+                    self.assertLess(recipe.index('trap cleanup EXIT'), recipe.index('> "$inst/tracing_on"\n'))
+                    self.assertIn('rmdir "$inst" || failed=1', recipe)
+                    self.assertIn('Cleanup incomplete', recipe)
+                    self.assertIn('exit 1', recipe)
+                    self.assertNotIn('|| :', recipe)
+            probe = next(r for r in recipes if '/kprobe_events' in r)
+            self.assertIn('if (( probe_created ))', probe)
+            self.assertLess(probe.index('esac'), probe.index('probe_created=1'))
+            window = next(r for r in recipes if 'sched_switch' in r)
+            self.assertIn("target_pid='<target_pid>'", window)
+            self.assertIn('prev_pid == %s || next_pid == %s', window)
+            for event in ('sched_switch', 'sched_process_exit'):
+                self.assertLess(window.index(event + '/filter'), window.index(event + '/enable'))
+            self.assertIn('if (( trigger_created ))', window)
+
     def test_parallel_guides_ship_the_project_qoder_role(self):
         # The portable skill includes a copyable role, never an active host config.
         role = SKILL.parents[1] / '.qoder/agents/crash-evidence-collector.md'
